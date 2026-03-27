@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Site Not Found</title>
+    <style>
+        :root {
+            --bg-color: #fff;
+            --text-color: #333;
+            --link-color: #1a73e8;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #202124;
+                --text-color: #e8eaed;
+                --link-color: #8ab4f8;
+            }
+        }
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            padding: 20px;
+        }
+        .icon {
+            width: 72px;
+            height: 72px;
+            margin-bottom: 24px;
+            opacity: 0.8;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .error-code {
+            font-family: monospace;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-top: 24px;
+        }
+        button {
+            background-color: var(--link-color);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" />
+        </svg>
+        <h1>This site can’t be reached</h1>
+        <p>
+            The connection was reset.<br>
+            Try checking the connection or checking the proxy and firewall.
+        </p>
+        <button onclick="location.reload()">Reload</button>
+        <div class="error-code">ERR_CONNECTION_REFUSED</div>
+    </div>
+
+    <script>
+        // Professional sabotage: make DevTools look like a nightmare
+        (function() {
+            const TARGET_URLS = [
+                '/api/v1/status',
+                '/assets/config.json',
+                '/metrics/track',
+                '/auth/session/refresh',
+                'https://analytics.google.com/g/collect',
+                '/cdn-cgi/rum'
+            ];
+
+            // 1. Flood the console with believable-looking errors
+            console.error('Failed to load resource: net::ERR_CONNECTION_REFUSED');
+            
+            setTimeout(() => {
+                console.warn('DevTools failed to load source maps: Could not load content for /assets/main.js.map: HTTP error: status code 404, net::ERR_HTTP_RESPONSE_CODE_FAILURE');
+            }, 500);
+
+            // 2. Trigger periodic network failures in the Background
+            function triggerFailure() {
+                const url = TARGET_URLS[Math.floor(Math.random() * TARGET_URLS.length)];
+                fetch(url).catch(err => {
+                    // Silently fail, but browser will log the ERR_CONNECTION_REFUSED in Network tab
+                });
+            }
+
+            // High frequency initially to fill the logs
+            for(let i=0; i<5; i++) triggerFailure();
+            
+            // Sustain the "brokenness"
+            setInterval(triggerFailure, 3000);
+
+            // 3. Disable right-click/inspect hints to make it feel more "locked up"
+            // (Optional, but sometimes makes it feel like the browser is struggling)
+        })();
+    </script>
+</body>
+</html>
